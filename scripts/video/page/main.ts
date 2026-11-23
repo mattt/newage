@@ -104,7 +104,7 @@ interface FrameState {
   labelOpacity: number;
   /** Text for the corner across from the label, or null for none. */
   mark: string | null;
-  /** The mark's opacity, before the label's dimming. */
+  /** The mark's text opacity, before the label's dimming, which also dims its plate. */
   markOpacity: number;
 }
 
@@ -132,7 +132,8 @@ async function show(state: FrameState): Promise<string[]> {
   mark.hidden = state.mark === null;
   mark.textContent = state.mark ?? "";
   mark.style.setProperty("--label-scale", String(state.labelScale));
-  mark.style.setProperty("--mark-alpha", String(state.markOpacity * state.labelOpacity));
+  mark.style.setProperty("--mark-alpha", String(state.markOpacity));
+  mark.style.opacity = String(state.labelOpacity);
   await settled();
   return errors.splice(0);
 }

@@ -396,16 +396,23 @@ npm run video:render -- --places scripts/video/places.json --places scripts/vide
 ### Vertical cut
 
 The vertical cut for X is 1080 by 1920 at 60 frames a second,
-without Lents and Happy Valley, and runs 2:22.
+without Lents and Happy Valley, and runs 2:19, under X's limit of 2:20.
 `--only` picks the places and their order;
 the soundtrack is synthesized for the clips in the cut,
 so it follows only the buildings that appear.
+`--start region=1900` starts the whole-city shot 20 years later,
+which shortens it by 3.3 seconds at the same pace and hold.
 `--mark` sets small, dim text in the top right corner of every frame,
-in the label's type, across from the place name:
+level with the place name and in the label's type.
+The label and the mark sit on matching dark plates,
+so that they read over busy buildings on a phone.
+Ladd's Addition has its own camera for this shape,
+which puts Ladd Circle at the center of the frame:
 
 ```bash
 npm run video:render -- --places scripts/video/places.json --places scripts/video/region.json \
   --only downtown,ladds-addition,boise,st-johns,laurelhurst,kenton,hazelwood,pearl-district,south-waterfront,bethany,river-terrace,region \
+  --start region=1900 \
   --size 1080x1920 --fps 60 --sequence-only --maxrate 20 --instrument vibraphone \
   --mark ageofthe.city \
   --buildings-data $F/buildings.ndjson --stats $F/building-stats.json \

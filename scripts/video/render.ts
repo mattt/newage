@@ -33,6 +33,8 @@ const HELP = `Usage: node scripts/video/render.ts [options]
   --places FILE           places to render (default ${DEFAULT_PLACES}); repeat to join
                           several files into one sequence, in order
   --only ID,ID            render only these places, in this order
+  --start ID=YEAR         start a place's clip at this year, in place of its own start;
+                          repeat for more places
   --size WxH              output size; repeat for more (default 1080x1920)
   --years-per-second N    playback speed (default 15)
   --hold SECONDS          time at the last year of each clip (default 2)
@@ -41,8 +43,8 @@ const HELP = `Usage: node scripts/video/render.ts [options]
   --out DIR               output directory (default renders)
   --no-labels             leave out the place name and year
   --mark TEXT             small, dim text in the top right corner of every frame,
-                          in the label's type, such as the site's address
-  --mark-opacity N        the mark's opacity (default 0.5)
+                          on the label's dark plate and in its type, such as the site's address
+  --mark-opacity N        the mark's text opacity (default 0.6)
   --no-unknown            leave out buildings of unknown year
   --no-audio              leave out the soundtrack
   --instrument NAME       ${INSTRUMENTS.join(", ")} (default pluck);
@@ -75,6 +77,7 @@ const { values: options } = parseArgs({
   options: {
     places: { type: "string", multiple: true },
     only: { type: "string" },
+    start: { type: "string", multiple: true },
     size: { type: "string", multiple: true },
     "years-per-second": { type: "string", default: "15" },
     hold: { type: "string", default: "2" },
@@ -83,7 +86,7 @@ const { values: options } = parseArgs({
     out: { type: "string", default: "renders" },
     "no-labels": { type: "boolean", default: false },
     mark: { type: "string" },
-    "mark-opacity": { type: "string", default: "0.5" },
+    "mark-opacity": { type: "string", default: "0.6" },
     "no-unknown": { type: "boolean", default: false },
     "no-audio": { type: "boolean", default: false },
     instrument: { type: "string", default: "pluck" },
@@ -228,6 +231,12 @@ if (options.only) {
     if (!place) throw new Error(`No place ${id} in ${placeFiles.join(", ")}`);
     return place;
   });
+}
+for (const entry of options.start ?? []) {
+  const [id, year] = entry.split("=");
+  const index = places.findIndex((place) => place.id === id);
+  if (index < 0 || !/^\d+$/.test(year ?? "")) throw new Error(`--start expects ID=YEAR for a place in the run, got ${entry}`);
+  places[index] = { ...places[index], start: Number(year) };
 }
 const sizes = (options.size?.length ? options.size : ["1080x1920"]).map(parseSize);
 const buildings = await loadBuildings(options["buildings-data"]);
