@@ -54,6 +54,27 @@
         font-variant-numeric: tabular-nums;
         opacity: 0.8;
       }
+
+      /* The site's address, small and dim in the corner across from the label.
+         Its line box matches the place name's, so the two share a center line. */
+      .mark {
+        position: fixed;
+        top: max(calc(24px * var(--label-scale, 1)), 5vh);
+        right: calc(24px * var(--label-scale, 1));
+        z-index: 1;
+        font-size: calc(13px * var(--label-scale, 1));
+        line-height: calc(17px * 1.3 * var(--label-scale, 1));
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: rgb(232 232 236 / var(--mark-alpha, 0.5));
+        text-shadow:
+          0 0 calc(6px * var(--label-scale, 1)) var(--background),
+          0 0 calc(2px * var(--label-scale, 1)) var(--background);
+      }
+
+      .mark[hidden] {
+        display: none;
+      }
     </style>
     <script src="/pmtiles/pmtiles.js"></script>
     <script type="module" src="/page/main.ts"></script>
@@ -64,5 +85,6 @@
       <div class="name" id="label-name"></div>
       <div class="year" id="label-year"></div>
     </div>
+    <div class="mark" id="mark" hidden></div>
   </body>
 </html>

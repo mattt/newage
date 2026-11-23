@@ -393,6 +393,25 @@ npm run video:render -- --places scripts/video/places.json --places scripts/vide
   --buildings-tiles $F/buildings.pmtiles --out renders/full
 ```
 
+### Vertical cut
+
+The vertical cut for X is 1080 by 1920 at 60 frames a second,
+without Lents and Happy Valley, and runs 2:22.
+`--only` picks the places and their order;
+the soundtrack is synthesized for the clips in the cut,
+so it follows only the buildings that appear.
+`--mark` sets small, dim text in the top right corner of every frame,
+in the label's type, across from the place name:
+
+```bash
+npm run video:render -- --places scripts/video/places.json --places scripts/video/region.json \
+  --only downtown,ladds-addition,boise,st-johns,laurelhurst,kenton,hazelwood,pearl-district,south-waterfront,bethany,river-terrace,region \
+  --size 1080x1920 --fps 60 --sequence-only --maxrate 20 --instrument vibraphone \
+  --mark ageofthe.city \
+  --buildings-data $F/buildings.ndjson --stats $F/building-stats.json \
+  --buildings-tiles $F/buildings.pmtiles --out renders/vertical
+```
+
 ## Costs
 
 The production buildings archive is about 116 MB; the reduced overview archive is 121 MB.

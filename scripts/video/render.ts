@@ -40,6 +40,9 @@ const HELP = `Usage: node scripts/video/render.ts [options]
   --fps N                 frame rate (default 30)
   --out DIR               output directory (default renders)
   --no-labels             leave out the place name and year
+  --mark TEXT             small, dim text in the top right corner of every frame,
+                          in the label's type, such as the site's address
+  --mark-opacity N        the mark's opacity (default 0.5)
   --no-unknown            leave out buildings of unknown year
   --no-audio              leave out the soundtrack
   --instrument NAME       ${INSTRUMENTS.join(", ")} (default pluck);
@@ -79,6 +82,8 @@ const { values: options } = parseArgs({
     fps: { type: "string", default: "30" },
     out: { type: "string", default: "renders" },
     "no-labels": { type: "boolean", default: false },
+    mark: { type: "string" },
+    "mark-opacity": { type: "string", default: "0.5" },
     "no-unknown": { type: "boolean", default: false },
     "no-audio": { type: "boolean", default: false },
     instrument: { type: "string", default: "pluck" },
@@ -117,6 +122,8 @@ const instrument = await loadInstrument(INSTRUMENT, options.samples);
 const SUPERSAMPLE = Number(options.supersample);
 if (!(SUPERSAMPLE >= 0)) throw new Error("--supersample must be 0 or more");
 if (!["linear", "srgb"].includes(options.downscale)) throw new Error("--downscale must be linear or srgb");
+const MARK_OPACITY = Number(options["mark-opacity"]);
+if (!(MARK_OPACITY > 0 && MARK_OPACITY <= 1)) throw new Error("--mark-opacity must be more than 0 and at most 1");
 const LIFT = Number(options.lift);
 if (!(LIFT > 0)) throw new Error("--lift must be a positive number");
 const BUSIEST = options.busiest === undefined ? undefined : options.busiest === "auto" ? "auto" : Number(options.busiest);
@@ -143,6 +150,9 @@ interface FrameState {
   labelScale: number;
   /** Dims the label to offset a later level lift, so that it keeps its color. */
   labelOpacity: number;
+  /** Text for the corner across from the label, or null for none. */
+  mark: string | null;
+  markOpacity: number;
 }
 
 /** A place's own settings, or the run's. */
@@ -328,6 +338,8 @@ function frameState(place: Place, size: OutputSize, year: number): FrameState {
     name: options["no-labels"] ? null : place.name,
     labelScale: 2 ** capture.zoomOffset,
     labelOpacity: capture.downscale ? 1 / settingsFor(place).lift : 1,
+    mark: options.mark ?? null,
+    markOpacity: MARK_OPACITY,
   };
 }
 

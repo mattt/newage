@@ -87,6 +87,7 @@ function settled(): Promise<void> {
 const label = document.getElementById("label")!;
 const labelName = document.getElementById("label-name")!;
 const labelYear = document.getElementById("label-year")!;
+const mark = document.getElementById("mark")!;
 
 interface FrameState {
   center: [number, number];
@@ -101,6 +102,10 @@ interface FrameState {
   labelScale: number;
   /** Dims the label to offset a level lift after capture, so that it keeps its color. */
   labelOpacity: number;
+  /** Text for the corner across from the label, or null for none. */
+  mark: string | null;
+  /** The mark's opacity, before the label's dimming. */
+  markOpacity: number;
 }
 
 let current = "";
@@ -124,6 +129,10 @@ async function show(state: FrameState): Promise<string[]> {
   label.style.opacity = String(state.labelOpacity);
   labelName.textContent = state.name ?? "";
   labelYear.textContent = String(state.year);
+  mark.hidden = state.mark === null;
+  mark.textContent = state.mark ?? "";
+  mark.style.setProperty("--label-scale", String(state.labelScale));
+  mark.style.setProperty("--mark-alpha", String(state.markOpacity * state.labelOpacity));
   await settled();
   return errors.splice(0);
 }
